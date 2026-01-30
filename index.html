@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Master Mind</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎯 Mastermind</h1>
+
+      <div class="section">
+        <h3>Code Secret :</h3>
+        <div id="secretDisplay" class="code-display">
+          <div class="peg secret">?</div>
+          <div class="peg secret">?</div>
+          <div class="peg secret">?</div>
+          <div class="peg secret">?</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Votre essai :</h3>
+        <div class="guess-input">
+          <select id="color0" class="color-select">
+            <option value="">--</option>
+            <option value="red">🔴 Rouge</option>
+            <option value="blue">🔵 Bleu</option>
+            <option value="green">🟢 Vert</option>
+            <option value="yellow">🟡 Jaune</option>
+          </select>
+          <select id="color1" class="color-select">
+            <option value="">--</option>
+            <option value="red">🔴 Rouge</option>
+            <option value="blue">🔵 Bleu</option>
+            <option value="green">🟢 Vert</option>
+            <option value="yellow">🟡 Jaune</option>
+          </select>
+          <select id="color2" class="color-select">
+            <option value="">--</option>
+            <option value="red">🔴 Rouge</option>
+            <option value="blue">🔵 Bleu</option>
+            <option value="green">🟢 Vert</option>
+            <option value="yellow">🟡 Jaune</option>
+          </select>
+          <select id="color3" class="color-select">
+            <option value="">--</option>
+            <option value="red">🔴 Rouge</option>
+            <option value="blue">🔵 Bleu</option>
+            <option value="green">🟢 Vert</option>
+            <option value="yellow">🟡 Jaune</option>
+          </select>
+        </div>
+        <button onclick="testEssai()" class="btn btn-test">Tester</button>
+      </div>
+
+      <div class="section">
+        <h3>Résultat :</h3>
+        <div id="result" class="result-display">
+          Choisissez 4 couleurs et cliquez sur "Tester"
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Console :</h3>
+        <div id="console" class="console">En attente...</div>
+      </div>
+
+      <div class="button-group">
+        <button onclick="revealSecret()" class="btn btn-reveal">
+          🔍 Révéler le code
+        </button>
+        <button onclick="newGame()" class="btn btn-new">
+          🔄 Nouvelle partie
+        </button>
+      </div>
+    </div>
+
+    <script>
+      taille = 4;
+      let secretCode = [];
+      const colors = ["red", "blue", "green", "yellow"];
+      let traiteSecret = [];
+
+      let nbGoodPlace = 0;
+      let nbBadPlace = 0;
+
+      function generateSecretCode() {
+        for (let index = 0; index < taille; index++) {
+          secretCode[index] = colors[Math.floor(Math.random() * taille)];
+          traiteSecret[index] = false;
+        }
+      }
+
+      function newTurn() {
+        for (let index = 0; index < taille; index++) {
+          traiteSecret[index] = false;
+        }
+      }
+
+      function goodPlace(secret, essai) {
+        nbGoodPlace = 0;
+        let traiteEssai = new Array(taille).fill(false);
+
+        for (let index = 0; index < taille; index++) {
+          if (secret[index] == essai[index]) {
+            nbGoodPlace += 1;
+            traiteSecret[index] = true;
+            traiteEssai[index] = true; // ✅ Marquer aussi l'essai
+            console.log(
+              "le " + index + " " + secret[index] + " est bien placé"
+            );
+          }
+        }
+        if (nbGoodPlace == taille) {
+          console.log("Gagné");
+        }
+        return traiteEssai; // ✅ Retourner le tableau
+      }
+
+      function badPlace(secret, essai, traiteEssai) {
+        // ✅ Recevoir traiteEssai en paramètre
+        nbBadPlace = 0;
+
+        for (let i = 0; i < taille; i++) {
+          // Vérifier si cette position de l'essai n'est pas déjà bien placée
+          if (!traiteEssai[i]) {
+            // ✅ Utiliser traiteEssai au lieu de traiteSecret
+            for (let j = 0; j < taille; j++) {
+              // Vérifier : position différente, secret pas traité, couleurs identiques
+              if (i !== j && !traiteSecret[j] && essai[i] == secret[j]) {
+                nbBadPlace++;
+                traiteSecret[j] = true;
+                traiteEssai[i] = true;
+                console.log("le " + i + " " + essai[i] + " est mal placé");
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      function tryEssai(essai) {
+        newTurn();
+        const traiteEssai = goodPlace(secretCode, essai); // ✅ Récupérer traiteEssai
+        badPlace(secretCode, essai, traiteEssai); // ✅ Passer traiteEssai
+      }
+
+      // Rediriger console.log vers la div
+      const originalLog = console.log;
+      console.log = function (...args) {
+        const consoleDiv = document.getElementById("console");
+        consoleDiv.innerHTML += args.join(" ") + "<br>";
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        originalLog.apply(console, args);
+      };
+
+      // Initialiser le jeu
+      function newGame() {
+        generateSecretCode();
+        document.getElementById("console").innerHTML =
+          "🎮 Nouvelle partie démarrée !<br>";
+        document.getElementById("result").innerHTML =
+          'Choisissez 4 couleurs et cliquez sur "Tester"';
+        document.getElementById("color0").value = "";
+        document.getElementById("color1").value = "";
+        document.getElementById("color2").value = "";
+        document.getElementById("color3").value = "";
+
+        // Cacher le code secret
+        const secretDisplay = document.getElementById("secretDisplay");
+        secretDisplay.innerHTML = `
+          <div class="peg secret">?</div>
+          <div class="peg secret">?</div>
+          <div class="peg secret">?</div>
+          <div class="peg secret">?</div>
+        `;
+
+        console.log("🔒 Code secret généré : " + secretCode.join(", "));
+      }
+
+      // Tester un essai
+      function testEssai() {
+        const essai = [
+          document.getElementById("color0").value,
+          document.getElementById("color1").value,
+          document.getElementById("color2").value,
+          document.getElementById("color3").value,
+        ];
+
+        if (essai.includes("")) {
+          alert("⚠️ Veuillez choisir 4 couleurs !");
+          return;
+        }
+
+        console.log("--- Nouvel essai : " + essai.join(", ") + " ---");
+        tryEssai(essai);
+
+        document.getElementById("result").innerHTML =
+          '<div class="feedback">' +
+          '<span class="good">✅ Bien placés : ' +
+          nbGoodPlace +
+          "</span><br>" +
+          '<span class="bad">⚠️ Mal placés : ' +
+          nbBadPlace +
+          "</span>" +
+          "</div>";
+
+        if (nbGoodPlace === taille) {
+          document.getElementById("result").innerHTML +=
+            '<div class="win">🎉 GAGNÉ ! 🎉</div>';
+          revealSecret();
+        }
+      }
+
+      // Révéler le code secret
+      function revealSecret() {
+        const secretDisplay = document.getElementById("secretDisplay");
+        const colorMap = {
+          red: "🔴",
+          blue: "🔵",
+          green: "🟢",
+          yellow: "🟡",
+        };
+
+        secretDisplay.innerHTML = "";
+        secretCode.forEach((color) => {
+          const peg = document.createElement("div");
+          peg.className = "peg " + color;
+          peg.textContent = colorMap[color];
+          secretDisplay.appendChild(peg);
+        });
+
+        console.log("🔓 Code secret révélé : " + secretCode.join(", "));
+      }
+
+      // Démarrer le jeu au chargement
+      window.onload = function () {
+        newGame();
+      };
+    </script>
+  </body>
+</html>
